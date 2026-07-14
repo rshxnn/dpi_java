@@ -1,0 +1,47 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group   = 'dpi'
+version = '2.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+application {
+    mainClass = 'dpi.Main'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // No external runtime dependencies — the project uses only the JDK.
+    // Add test framework if you want to write unit tests:
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly    'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Build a fat (uber) JAR so the engine can be run with:
+//   java -jar build/libs/dpi-all.jar input.pcap output.pcap [options]
+jar {
+    archiveBaseName = 'dpi'
+    archiveClassifier = 'all'
+    manifest {
+        attributes 'Main-Class': 'dpi.Main'
+    }
+    from {
+        configurations.runtimeClasspath.collect {
+            it.isDirectory() ? it : zipTree(it)
+        }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
